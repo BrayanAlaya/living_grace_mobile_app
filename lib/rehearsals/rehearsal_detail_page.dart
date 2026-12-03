@@ -8,6 +8,8 @@ import '../core/theme/app_colors.dart';
 import '../domain/entities/rehearsal_draft.dart';
 import '../presentation/controllers/rehearsal_form_controller.dart';
 import '../presentation/pages/create_rehearsal_page.dart';
+import '../songs/rehearsal_songs_page.dart';
+import '../songs/song_api.dart';
 import 'rehearsal.dart';
 import 'rehearsal_api.dart';
 import 'rehearsal_widgets.dart';
@@ -23,6 +25,7 @@ class RehearsalDetailPage extends StatefulWidget {
     this.onChanged,
     this.attendanceApi,
     this.scannerBuilder,
+    this.songApi,
   });
 
   final RehearsalApi api;
@@ -34,6 +37,7 @@ class RehearsalDetailPage extends StatefulWidget {
   final VoidCallback? onChanged;
   final AttendanceQrApi? attendanceApi;
   final AttendanceScannerBuilder? scannerBuilder;
+  final SongApi? songApi;
 
   @override
   State<RehearsalDetailPage> createState() => _RehearsalDetailPageState();
@@ -152,6 +156,21 @@ class _RehearsalDetailPageState extends State<RehearsalDetailPage> {
     }
   }
 
+  Future<void> _openSongs(Rehearsal rehearsal) async {
+    final songs = widget.songApi;
+    if (songs == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RehearsalSongsPage(
+          api: songs,
+          rehearsalId: rehearsal.id,
+          rehearsalName: rehearsal.name,
+          canManage: widget.canManage,
+        ),
+      ),
+    );
+  }
+
   Future<void> _scanAttendance(Rehearsal rehearsal) async {
     final checkIn = await Navigator.of(context).push<AttendanceCheckIn>(
       MaterialPageRoute(
@@ -266,6 +285,9 @@ class _RehearsalDetailPageState extends State<RehearsalDetailPage> {
                           : () => _edit(rehearsal),
                       onDelete: _confirmDelete,
                       onScan: () => _scanAttendance(rehearsal),
+                      onOpenSongs: widget.songApi == null
+                          ? null
+                          : () => _openSongs(rehearsal),
                     ),
             ),
           ],
@@ -283,6 +305,7 @@ class _DetailContent extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onScan,
+    required this.onOpenSongs,
   });
 
   final Rehearsal rehearsal;
@@ -291,6 +314,7 @@ class _DetailContent extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback onDelete;
   final VoidCallback onScan;
+  final VoidCallback? onOpenSongs;
 
   @override
   Widget build(BuildContext context) {
@@ -356,8 +380,27 @@ class _DetailContent extends StatelessWidget {
                   label: 'Participantes',
                   value: '${rehearsal.participantCount}',
                 ),
-              if (canManage) ...[
+              if (onOpenSongs != null) ...[
                 const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: onOpenSongs,
+                    icon: const Icon(Icons.queue_music_outlined),
+                    label: const Text('Repertorio'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.black,
+                      side: const BorderSide(color: AppColors.black),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+              ],
+              if (canManage) ...[
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(

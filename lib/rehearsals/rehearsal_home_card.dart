@@ -8,6 +8,7 @@ import 'rehearsal_api.dart';
 import 'rehearsal_detail_page.dart';
 import 'rehearsal_widgets.dart';
 import 'rehearsals_page.dart';
+import '../songs/song_api.dart';
 
 /// Sección "Ensayos" del dashboard. Los datos llegan de `GET /dashboard/me`.
 class RehearsalHomeCard extends StatefulWidget {
@@ -18,6 +19,7 @@ class RehearsalHomeCard extends StatefulWidget {
     this.formController,
     this.canManage = false,
     this.onSessionChanged,
+    this.songApi,
   });
 
   final RehearsalApi api;
@@ -25,6 +27,7 @@ class RehearsalHomeCard extends StatefulWidget {
   final RehearsalFormController? formController;
   final bool canManage;
   final VoidCallback? onSessionChanged;
+  final SongApi? songApi;
 
   @override
   State<RehearsalHomeCard> createState() => _RehearsalHomeCardState();
@@ -48,6 +51,7 @@ class _RehearsalHomeCardState extends State<RehearsalHomeCard> {
           api: widget.api,
           formController: widget.formController,
           canManage: widget.canManage,
+          songApi: widget.songApi,
         ),
       ),
     );
@@ -62,6 +66,7 @@ class _RehearsalHomeCardState extends State<RehearsalHomeCard> {
           rehearsalId: rehearsal.id,
           formController: widget.formController,
           canManage: widget.canManage,
+          songApi: widget.songApi,
           attendanceApi: AttendanceQrApi(rehearsalApi: widget.api),
         ),
       ),

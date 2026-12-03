@@ -6,6 +6,7 @@ import '../../dashboard/dashboard_home.dart';
 import '../../notifications/app_notification.dart';
 import '../../notifications/notification_controller.dart';
 import '../../rehearsals/rehearsal_api.dart';
+import '../../songs/song_api.dart';
 import '../controllers/rehearsal_form_controller.dart';
 import '../widgets/panel_drawer.dart';
 
@@ -23,6 +24,7 @@ class HomePage extends StatelessWidget {
     this.canManageRehearsals = false,
     this.notifications,
     this.onNotificationOpen,
+    this.songApi,
   });
 
   /// Nombre de pila del perfil. No usa el usuario de inicio de sesión.
@@ -36,6 +38,7 @@ class HomePage extends StatelessWidget {
   final ValueChanged<String> onDestinationSelected;
   final NotificationController? notifications;
   final ValueChanged<AppNotification>? onNotificationOpen;
+  final SongApi? songApi;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +57,7 @@ class HomePage extends StatelessWidget {
           dashboardApi: dashboardApi,
           rehearsalFormController: rehearsalFormController,
           canManageRehearsals: canManageRehearsals,
+          songApi: songApi,
         ),
       ),
     );

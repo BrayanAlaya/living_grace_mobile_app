@@ -32,7 +32,10 @@ void main() {
     expect(find.text('Asistencia'), findsOneWidget);
     expect(find.text('Generar Código QR'), findsOneWidget);
     expect(find.text('Musica'), findsNothing);
-    expect(find.text('Canciones'), findsNothing);
+    expect(find.text('Música'), findsOneWidget);
+    expect(find.text('Canciones'), findsOneWidget);
+    expect(find.text('Inventario'), findsOneWidget);
+    expect(find.text('Préstamos'), findsOneWidget);
     expect(find.text('Ministerio'), findsOneWidget);
     expect(find.text('Fondos del Ministerio'), findsNothing);
     expect(find.text('Miembros'), findsOneWidget);

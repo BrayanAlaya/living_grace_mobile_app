@@ -19,10 +19,13 @@ import 'presentation/controllers/rehearsal_form_controller.dart';
 import 'register/register_api.dart';
 import 'register/register_controller.dart';
 import 'register/register_validator.dart';
+import 'calendar/calendar_api.dart';
 import 'dashboard/dashboard_api.dart';
+import 'equipment/equipment_api.dart';
 import 'notifications/notification_api.dart';
 import 'notifications/notification_controller.dart';
 import 'rehearsals/rehearsal_api.dart';
+import 'songs/song_api.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -64,6 +67,9 @@ void main() {
       registerController: registerController,
       registerValidator: registerValidator,
       rehearsalApi: RehearsalApi(tokenStore: tokenStore),
+      songApi: SongApi(tokenStore: tokenStore),
+      equipmentApi: EquipmentApi(tokenStore: tokenStore),
+      calendarApi: CalendarApi(tokenStore: tokenStore),
       dashboardApi: DashboardApi(tokenStore: tokenStore),
       notifications: NotificationController(
         api: NotificationApi(tokenStore: tokenStore),
@@ -83,6 +89,9 @@ class LivingGraceApp extends StatelessWidget {
     this.rehearsalApi,
     this.dashboardApi,
     this.notifications,
+    this.songApi,
+    this.equipmentApi,
+    this.calendarApi,
   });
 
   final AuthController authController;
@@ -93,6 +102,9 @@ class LivingGraceApp extends StatelessWidget {
   final RehearsalApi? rehearsalApi;
   final DashboardApi? dashboardApi;
   final NotificationController? notifications;
+  final SongApi? songApi;
+  final EquipmentApi? equipmentApi;
+  final CalendarApi? calendarApi;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +123,9 @@ class LivingGraceApp extends StatelessWidget {
             rehearsalApi ?? RehearsalApi(tokenStore: InMemoryTokenStore()),
         dashboardApi: dashboardApi,
         notifications: notifications,
+        songApi: songApi,
+        equipmentApi: equipmentApi,
+        calendarApi: calendarApi,
       ),
     );
   }

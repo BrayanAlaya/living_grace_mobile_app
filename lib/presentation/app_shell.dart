@@ -11,13 +11,22 @@ import '../attendance/admin_attendance_page.dart';
 import '../attendance/attendance_panel_page.dart';
 import '../attendance/attendance_qr_api.dart';
 import '../attendance/generate_qr_page.dart';
+import '../calendar/calendar_api.dart';
+import '../calendar/calendar_page.dart';
 import '../core/layouts/home_layout.dart';
 import '../dashboard/dashboard_api.dart';
+import '../domain/entities/rehearsal_draft.dart';
+import '../equipment/equipment_api.dart';
+import '../equipment/equipment_page.dart';
+import '../equipment/loans_page.dart';
+import '../equipment/my_loans_page.dart';
 import '../notifications/app_notification.dart';
 import '../notifications/notification_controller.dart';
 import '../rehearsals/rehearsal_api.dart';
 import '../rehearsals/rehearsal_detail_page.dart';
 import '../rehearsals/rehearsals_page.dart';
+import '../songs/song_api.dart';
+import '../songs/songs_page.dart';
 import 'admin/admin_catalog.dart';
 import 'controllers/auth_controller.dart';
 import 'controllers/profile_controller.dart';
@@ -57,6 +66,11 @@ enum _AppView {
   generateQr,
   adminAttendance,
   ministryMembers,
+  songs,
+  equipment,
+  loans,
+  calendar,
+  myLoans,
   changePassword,
   forgotPassword,
 }
@@ -73,6 +87,9 @@ class AppShell extends StatefulWidget {
     required this.rehearsalApi,
     this.dashboardApi,
     this.notifications,
+    this.songApi,
+    this.equipmentApi,
+    this.calendarApi,
   });
 
   final AuthController authController;
@@ -83,6 +100,9 @@ class AppShell extends StatefulWidget {
   final RehearsalApi rehearsalApi;
   final DashboardApi? dashboardApi;
   final NotificationController? notifications;
+  final SongApi? songApi;
+  final EquipmentApi? equipmentApi;
+  final CalendarApi? calendarApi;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -246,6 +266,7 @@ class _AppShellState extends State<AppShell> {
             formController: widget.rehearsalFormController,
             canManage: _isAdmin,
             attendanceApi: AttendanceQrApi(rehearsalApi: widget.rehearsalApi),
+            songApi: widget.songApi,
           ),
         ),
       );
@@ -325,6 +346,18 @@ class _AppShellState extends State<AppShell> {
       setState(() => _view = _AppView.ministryMembers);
       return;
     }
+    if (id == AdminItemId.songs && widget.songApi != null) {
+      setState(() => _view = _AppView.songs);
+      return;
+    }
+    if (id == AdminItemId.equipment && widget.equipmentApi != null) {
+      setState(() => _view = _AppView.equipment);
+      return;
+    }
+    if (id == AdminItemId.loans && widget.equipmentApi != null) {
+      setState(() => _view = _AppView.loans);
+      return;
+    }
     _showSnack('Próximamente');
   }
 
@@ -337,8 +370,16 @@ class _AppShellState extends State<AppShell> {
       _goToRehearsals();
       return;
     }
+    if (destinationId == PanelMenuDestinations.calendar.id) {
+      setState(() => _view = _AppView.calendar);
+      return;
+    }
     if (destinationId == PanelMenuDestinations.attendances.id) {
       _goToAttendances();
+      return;
+    }
+    if (destinationId == PanelMenuDestinations.myLoans.id) {
+      setState(() => _view = _AppView.myLoans);
       return;
     }
     if (destinationId == PanelMenuDestinations.settings.id) {
@@ -421,6 +462,86 @@ class _AppShellState extends State<AppShell> {
     _showSnack('Contraseña actualizada. Inicia sesión con tu nueva clave.');
   }
 
+  Future<List<MinistryOption>> _loadMinistries() async {
+    final result = await widget.rehearsalFormController.repository
+        .listMinistries();
+    if (result.failure != null) {
+      throw Exception(result.failure!.message);
+    }
+    return result.ministries ?? const [];
+  }
+
+  Future<List<MinistryMember>> _loadMembers(int ministryId) async {
+    final result = await widget.rehearsalFormController.repository.listMembers(
+      ministryId,
+    );
+    if (result.failure != null) {
+      throw Exception(result.failure!.message);
+    }
+    return result.members ?? const [];
+  }
+
+  Widget _songsPage() {
+    final api = widget.songApi;
+    if (!_isAdmin || api == null) return _settingsPage();
+    return SongsPage(api: api, onBack: _backToAdmin);
+  }
+
+  Widget _equipmentPage() {
+    final api = widget.equipmentApi;
+    if (!_isAdmin || api == null) return _settingsPage();
+    return EquipmentPage(
+      api: api,
+      onBack: _backToAdmin,
+      loadMinistries: _loadMinistries,
+      loadMembers: _loadMembers,
+    );
+  }
+
+  Widget _loansPage() {
+    final api = widget.equipmentApi;
+    if (!_isAdmin || api == null) return _settingsPage();
+    return LoansPage(
+      api: api,
+      onBack: _backToAdmin,
+      loadMinistries: _loadMinistries,
+    );
+  }
+
+  Widget _calendarPage() {
+    final api = widget.calendarApi;
+    if (api == null) {
+      return _panel(
+        destinationId: PanelMenuDestinations.calendar.id,
+        child: const Center(child: Text('El calendario no está disponible.')),
+      );
+    }
+    return _panel(
+      destinationId: PanelMenuDestinations.calendar.id,
+      child: CalendarPage(
+        api: api,
+        rehearsalApi: widget.rehearsalApi,
+        songApi: widget.songApi,
+        formController: widget.rehearsalFormController,
+        canManage: _isAdmin,
+      ),
+    );
+  }
+
+  Widget _myLoansPage() {
+    final api = widget.equipmentApi;
+    if (api == null) {
+      return _panel(
+        destinationId: PanelMenuDestinations.myLoans.id,
+        child: const Center(child: Text('Los préstamos no están disponibles.')),
+      );
+    }
+    return _panel(
+      destinationId: PanelMenuDestinations.myLoans.id,
+      child: MyLoansPage(api: api),
+    );
+  }
+
   Widget _settingsPage() {
     return SettingsPage(
       displayName: _profileFullName(),
@@ -468,6 +589,7 @@ class _AppShellState extends State<AppShell> {
         canManageRehearsals: _isAdmin,
         notifications: widget.notifications,
         onNotificationOpen: _openNotification,
+        songApi: widget.songApi,
       ),
       _AppView.rehearsals => _panel(
         destinationId: PanelMenuDestinations.rehearsals.id,
@@ -476,6 +598,7 @@ class _AppShellState extends State<AppShell> {
           formController: widget.rehearsalFormController,
           canManage: _isAdmin,
           embedded: true,
+          songApi: widget.songApi,
         ),
       ),
       _AppView.attendances => _panel(
@@ -545,6 +668,11 @@ class _AppShellState extends State<AppShell> {
                 onResetPassword: (userId) => _auth.resetPassword(userId),
               )
             : _settingsPage(),
+      _AppView.songs => _songsPage(),
+      _AppView.equipment => _equipmentPage(),
+      _AppView.loans => _loansPage(),
+      _AppView.calendar => _calendarPage(),
+      _AppView.myLoans => _myLoansPage(),
       _AppView.changePassword => ChangePasswordPage(
         forced: _auth.user?.mustChangePassword == true,
         onBack: _goToSettings,

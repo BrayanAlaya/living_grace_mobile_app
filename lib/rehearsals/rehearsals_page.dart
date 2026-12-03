@@ -9,6 +9,7 @@ import 'rehearsal.dart';
 import 'rehearsal_api.dart';
 import 'rehearsal_detail_page.dart';
 import 'rehearsal_widgets.dart';
+import '../songs/song_api.dart';
 
 const _pageSize = 5;
 
@@ -21,6 +22,7 @@ class RehearsalsPage extends StatefulWidget {
     this.canManage = false,
     this.onChanged,
     this.embedded = false,
+    this.songApi,
   });
 
   final RehearsalApi api;
@@ -28,6 +30,7 @@ class RehearsalsPage extends StatefulWidget {
   final bool canManage;
   final VoidCallback? onChanged;
   final bool embedded;
+  final SongApi? songApi;
 
   @override
   State<RehearsalsPage> createState() => _RehearsalsPageState();
@@ -93,6 +96,7 @@ class _RehearsalsPageState extends State<RehearsalsPage> {
           canManage: widget.canManage,
           onChanged: () => changed = true,
           attendanceApi: AttendanceQrApi(rehearsalApi: widget.api),
+          songApi: widget.songApi,
         ),
       ),
     );

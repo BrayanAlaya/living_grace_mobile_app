@@ -28,6 +28,12 @@ abstract final class PanelMenuDestinations {
     icon: Icons.event_note_outlined,
   );
 
+  static const calendar = PanelMenuDestination(
+    id: 'calendar',
+    label: 'Calendario',
+    icon: Icons.calendar_today_outlined,
+  );
+
   static const attendances = PanelMenuDestination(
     id: 'attendances',
     label: 'Asistencias',
@@ -40,10 +46,18 @@ abstract final class PanelMenuDestinations {
     icon: Icons.settings_outlined,
   );
 
+  static const myLoans = PanelMenuDestination(
+    id: 'my-loans',
+    label: 'Mis préstamos',
+    icon: Icons.inventory_outlined,
+  );
+
   static const all = <PanelMenuDestination>[
     home,
     rehearsals,
+    calendar,
     attendances,
+    myLoans,
     settings,
   ];
 }

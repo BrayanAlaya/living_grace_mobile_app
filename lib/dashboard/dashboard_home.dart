@@ -9,6 +9,7 @@ import '../presentation/controllers/rehearsal_form_controller.dart';
 import '../rehearsals/rehearsal_api.dart';
 import '../rehearsals/rehearsal_home_card.dart';
 import '../rehearsals/rehearsal_widgets.dart';
+import '../songs/song_api.dart';
 import 'dashboard.dart';
 import 'dashboard_api.dart';
 
@@ -22,6 +23,7 @@ class DashboardHome extends StatefulWidget {
     this.loadingName = false,
     this.rehearsalFormController,
     this.canManageRehearsals = false,
+    this.songApi,
   });
 
   final String name;
@@ -30,6 +32,7 @@ class DashboardHome extends StatefulWidget {
   final DashboardApi? dashboardApi;
   final RehearsalFormController? rehearsalFormController;
   final bool canManageRehearsals;
+  final SongApi? songApi;
 
   @override
   State<DashboardHome> createState() => _DashboardHomeState();
@@ -188,6 +191,7 @@ class _DashboardHomeState extends State<DashboardHome> with RouteAware {
             rehearsals: _snapshot?.rehearsalPreview ?? const [],
             formController: widget.rehearsalFormController,
             canManage: widget.canManageRehearsals,
+            songApi: widget.songApi,
           ),
           if (!widget.canManageRehearsals &&
               _snapshot?.profile?.isGlobalAdmin != true) ...[

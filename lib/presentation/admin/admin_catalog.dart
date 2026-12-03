@@ -46,6 +46,39 @@ abstract final class AdminCatalog {
         ),
       ],
     ),
+    SettingsSection(
+      id: 'music',
+      title: 'Música',
+      items: [
+        SettingsMenuItem(
+          id: AdminItemId.songs,
+          title: 'Canciones',
+          subtitle: 'Catálogo para asignar a los ensayos',
+          icon: Icons.library_music_outlined,
+          iconColor: AppColors.accent,
+        ),
+      ],
+    ),
+    SettingsSection(
+      id: 'resources',
+      title: 'Recursos',
+      items: [
+        SettingsMenuItem(
+          id: AdminItemId.equipment,
+          title: 'Inventario',
+          subtitle: 'Instrumentos y equipos del ministerio',
+          icon: Icons.inventory_2_outlined,
+          iconColor: AppColors.success,
+        ),
+        SettingsMenuItem(
+          id: AdminItemId.loans,
+          title: 'Préstamos',
+          subtitle: 'Asignar equipos y registrar devoluciones',
+          icon: Icons.handshake_outlined,
+          iconColor: AppColors.warning,
+        ),
+      ],
+    ),
   ];
 }
 
@@ -54,4 +87,7 @@ abstract final class AdminItemId {
   static const attendance = 'attendance';
   static const qrCode = 'qr-code';
   static const members = 'members';
+  static const songs = 'songs';
+  static const equipment = 'equipment';
+  static const loans = 'loans';
 }
